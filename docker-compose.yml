@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: castiel-postgres
+    environment:
+      POSTGRES_DB: castiel
+      POSTGRES_USER: castiel
+      POSTGRES_PASSWORD: castiel
+    ports:
+      - "5432:5432"
+    volumes:
+      - castiel_pgdata:/var/lib/postgresql/data
+
+volumes:
+  castiel_pgdata:
