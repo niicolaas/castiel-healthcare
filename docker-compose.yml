@@ -5,11 +5,16 @@ services:
     environment:
       POSTGRES_DB: castiel
       POSTGRES_USER: castiel
-      POSTGRES_PASSWORD: castiel
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-castiel}
     ports:
       - "5432:5432"
     volumes:
       - castiel_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U castiel -d castiel"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
 volumes:
   castiel_pgdata:
