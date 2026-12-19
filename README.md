@@ -86,3 +86,52 @@ Integration hub ── validation + result + ACK
 ## Author
 
 Built by [Nicolas Gabriel](https://github.com/niicolaas) as a hands-on study project in healthcare interoperability.
+
+## Implemented
+
+- **Patient API** — create and retrieve patients. Creating a patient returns `201 Created`; a duplicate `externalId` returns `409 Conflict`.
+- **ExamOrder (HL7 ORM)** — create an exam order for a patient. It returns `201 Created`, a duplicate `externalOrderId` returns `409 Conflict`, and an `ORM^O01` message is recorded in the integration log.
+- **ExamResult (HL7 ORU)** — post a result for an exam order. An `ORU^R01` message is recorded and the order status becomes `RESULTED`.
+- **IntegrationLog (ACK AA)** — ORM and ORU exchanges are stored in the integration log with acknowledgement `AA` (Application Accept), so each message can be audited and traced.
+- **FHIR Patient** — patient data is exposed as a FHIR `Patient` resource in JSON.
+
+## Integration flow
+
+1. Create a patient with the Patient API.
+2. Create an exam order for that patient; the order is logged as an HL7 `ORM^O01` message with ACK `AA`.
+3. Post the exam result for the order; the result is logged as an HL7 `ORU^R01` message with ACK `AA` and the order becomes `RESULTED`.
+4. Check `GET /integration-logs` to audit the ORM/ORU messages and their acknowledgements.
+5. Retrieve the patient as a FHIR `Patient` resource.
+
+## Endpoints
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `POST` | `/patients` | Create a patient — `201 Created`; duplicate `externalId` returns `409 Conflict` |
+| `GET` | `/patients/{id}` | Retrieve a patient by ID |
+| `POST` | `/patients/{patientId}/orders` | Create an exam order (HL7 ORM) — `201 Created`; duplicate `externalOrderId` returns `409 Conflict` |
+| `GET` | `/orders/{id}` | Retrieve an exam order by ID |
+| `POST` | `/orders/{orderId}/results` | Post an exam result (HL7 ORU); the order becomes `RESULTED` |
+| `GET` | `/integration-logs` | List integration log entries, including ORM/ORU messages and ACK `AA` |
+| `GET` | `/fhir/Patient/{id}` | Retrieve a patient as a FHIR `Patient` resource |
+
+## How to run
+
+Start PostgreSQL with Docker Compose from the repository root:
+
+```bash
+docker compose up -d
+```
+
+Then run the backend (Windows):
+
+```powershell
+cd backend
+.\mvnw.cmd spring-boot:run
+```
+
+The backend runs locally (Spring Boot default: `http://localhost:8080`), and the endpoints above are relative to that base URL.
+
+## Disclaimer
+
+This is a study project. It uses fictional data only, is not a production hospital system, and must not be used with real patient data or for clinical care.
