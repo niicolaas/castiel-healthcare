@@ -46,4 +46,6 @@ public class ExamOrder {
         this.status = OrderStatus.REQUESTED;
         this.createdAt = Instant.now();
     }
+
+    public void markResulted(){ this.status=OrderStatus.RESULTED; }
 }
