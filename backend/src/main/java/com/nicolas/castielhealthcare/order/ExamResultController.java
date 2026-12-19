@@ -5,12 +5,15 @@ import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import java.net.URI;
+import com.nicolas.castielhealthcare.integration.IntegrationLog;
+import com.nicolas.castielhealthcare.integration.IntegrationLogRepository;
 @RestController
 public class ExamResultController {
     private final ExamOrderRepository orders;
     private final ExamResultRepository results;
-    public ExamResultController(ExamOrderRepository orders,ExamResultRepository results){
-        this.orders=orders;this.results=results;
+    private final IntegrationLogRepository logs;
+    public ExamResultController(ExamOrderRepository orders,ExamResultRepository results, IntegrationLogRepository logs) {
+        this.orders=orders;this.results=results; this.logs=logs;
     }
     @PostMapping("/orders/{orderId}/results") @Transactional
     public ResponseEntity<ExamResultResponse> create(
@@ -20,6 +23,7 @@ public class ExamResultController {
         if(results.existsByExternalResultId(req.externalResultId()))
             throw new ResponseStatusException(HttpStatus.CONFLICT,"Result already exists");
         ExamResult saved=results.save(new ExamResult(orderId,req.externalResultId(),req.resultValue(),req.unit()));
+        logs.save(new IntegrationLog("ORU^R01",req.externalResultId(),"AA"));
         order.markResulted();
         return ResponseEntity.created(URI.create("/orders/"+orderId+"/results/"+saved.getId()))
                 .body(ExamResultResponse.from(saved));

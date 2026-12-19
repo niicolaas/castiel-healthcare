@@ -5,6 +5,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import com.nicolas.castielhealthcare.integration.IntegrationLog;
+import com.nicolas.castielhealthcare.integration.IntegrationLogRepository;
 
 import java.net.URI;
 
@@ -12,9 +14,11 @@ import java.net.URI;
 public class ExamOrderController {
 
     private final ExamOrderRepository repository;
+    private final IntegrationLogRepository logs;
 
-    public ExamOrderController(ExamOrderRepository repository) {
+    public ExamOrderController(ExamOrderRepository repository, IntegrationLogRepository logs) {
         this.repository = repository;
+        this.logs = logs;
     }
 
     @PostMapping("/patients/{patientId}/orders")
@@ -28,6 +32,7 @@ public class ExamOrderController {
         ExamOrder saved = repository.save(new ExamOrder(
                 patientId, request.externalOrderId(), request.examCode(), request.examName()
         ));
+        logs.save(new IntegrationLog("ORM^O01",request.externalOrderId(),"AA"));
         return ResponseEntity
                 .created(URI.create("/orders/" + saved.getId()))
                 .body(ExamOrderResponse.from(saved));
