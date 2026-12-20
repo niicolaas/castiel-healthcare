@@ -76,6 +76,8 @@ Integration hub ── validation + result + ACK
 
 **Live demo:** https://niicolaas.github.io/castiel-healthcare/frontend/
 
+![Castiel Healthcare integration dashboard](assets/dashboard.png)
+
 The hosted dashboard runs in offline demo mode with fictional data only, so it can be explored without a public backend. The Spring Boot backend is not publicly hosted and runs locally (see "How to run" below); when it is running locally, the dashboard can call its endpoints, and the backend `CorsConfig` allows the local development frontend, a locally served static page, this GitHub Pages demo, and pages opened from the local file system.
 
 ## Roadmap
