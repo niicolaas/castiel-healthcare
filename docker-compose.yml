@@ -5,7 +5,7 @@ services:
     environment:
       POSTGRES_DB: castiel
       POSTGRES_USER: castiel
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-castiel}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
     ports:
       - "5432:5432"
     volumes:
@@ -15,6 +15,15 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: castiel-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: castiel
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD}
 
 volumes:
   castiel_pgdata:
