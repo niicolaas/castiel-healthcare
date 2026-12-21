@@ -103,14 +103,16 @@ Built by [Nicolas Gabriel](https://github.com/niicolaas) as a hands-on study pro
 - **ExamResult (HL7 ORU)** — post a result for an exam order. An `ORU^R01` message is recorded and the order status becomes `RESULTED`.
 - **IntegrationLog (ACK AA)** — ORM and ORU exchanges are stored in the integration log with acknowledgement `AA` (Application Accept), so each message can be audited and traced.
 - **FHIR Patient** — patient data is exposed as a FHIR `Patient` resource in JSON.
+- **RabbitMQ messaging** — after an exam result (ORU) is saved and logged with ACK `AA`, the API publishes an `exam.result.received` event to the `castiel.events` topic exchange. The durable `exam.results` queue is consumed by a `@RabbitListener`, so downstream processing does not block the HTTP request. Duplicate results are still rejected with `409 Conflict` by the unique `externalResultId` (idempotency).
 
 ## Integration flow
 
 1. Create a patient with the Patient API.
 2. Create an exam order for that patient; the order is logged as an HL7 `ORM^O01` message with ACK `AA`.
 3. Post the exam result for the order; the result is logged as an HL7 `ORU^R01` message with ACK `AA` and the order becomes `RESULTED`.
-4. Check `GET /integration-logs` to audit the ORM/ORU messages and their acknowledgements.
-5. Retrieve the patient as a FHIR `Patient` resource.
+4. The result event is published to RabbitMQ (`castiel.events` → `exam.results`) and consumed asynchronously.
+5. Check `GET /integration-logs` to audit the ORM/ORU messages and their acknowledgements.
+6. Retrieve the patient as a FHIR `Patient` resource.
 
 ## Endpoints
 
@@ -126,7 +128,7 @@ Built by [Nicolas Gabriel](https://github.com/niicolaas) as a hands-on study pro
 
 ## How to run
 
-Start PostgreSQL with Docker Compose from the repository root:
+Start PostgreSQL and RabbitMQ with Docker Compose from the repository root (RabbitMQ management UI at http://localhost:15672):
 
 ```bash
 docker compose up -d
